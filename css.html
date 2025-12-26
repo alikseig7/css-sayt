@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Расширенный To-Do List</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        
+        :root {
+            --primary: #ff6b6b;
+            --secondary: #4ecdc4;
+            --text: #2c3e50;
+            --bg: #f5f7fa;
+            --card-bg: rgba(255, 255, 255, 0.9);
+            --border: rgba(255, 255, 255, 0.3);
+            --success: #2ecc71;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+            --info: #3498db;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .dark-mode {
+            --primary: #ff8a80;
+            --secondary: #80cbc4;
+            --text: #ecf0f1;
+            --bg: #121212;
+            --card-bg: rgba(45, 45, 45, 0.9);
+            --border: rgba(255, 255, 255, 0.1);
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+        }
+        
+        body {
+            background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab, #6a11cb, #2575fc);
+            background-size: 500% 200%;
+            animation: gradientShift 15s ease infinite;
+            min-height: 100vh;
+            padding: 20px;
+            margin: 0;
+            color: var(--text);
+            background-attachment: fixed;
+        }
+        
+        .dark-mode body {
+            background: linear-gradient(-45deg, #2c1810, #1a0d1a, #0d1a2c, #0d2c1a, #1a0d2c, #0d1a2c);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+        }
+        
+        @keyframes gradientShift {
+            0% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+        
+        .container {
+            max-width: 550px;
+            margin:  auto;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            position: relative;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            animation: containerGlow 8s ease-in-out infinite alternate;
+        }
+        
+        .dark-mode .container {
+            background: rgba(30, 30, 30, 0.25);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+        
+        @keyframes containerGlow {
+            0% {
+                box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1), 0 0 20px rgba(255, 255, 255, 0.1);
+            }
+            100% {
+                box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2), 0 0 40px rgba(255, 255, 255, 0.2);
+            }
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        h1 {
+            margin: 0;
+            font-size: 1.5rem;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .theme-switch {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            padding: 8px 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            box-shadow: var(--shadow);
+        }
+        
+        .input-section {
+            display: flex;
+            gap: 3px;
+            margin-bottom: 20px;
+            position: relative;
+        }
+        
+        #taskInput {
+            flex: 1;
+            padding: 5px;
+            border: 0px solid var(--border);
+            border-radius: 10px;
+            font-size:0,1.1rem;
+            background: var(--card-bg);
+            color: var(--text);
+            box-shadow: var(--shadow);
+        }
+        
+        #addButton {
+            background: var(--info);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 0 1px;
+            font-size: 0,1rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 0,5px;
+        }
+        
+        #addButton:active {
+            transform: scale(0.95);
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .filter-section {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .filter-btn {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 8px 2px;
+            color: var(--text);
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0px;
+        }
+        
+        .filter-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        
+        .search-container {
+            position: relative;
+            flex: 1;
+            max-width: 445px;
+        }
+        
+        #searchInput {
+            width: 100%;
+            padding: 10px 15px 10px 40px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            background: var(--card-bg);
+            color: var(--text);
+        }
+        
+        .search-icon {
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #aaa;
+        }
+        
+        #taskList {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .task-item {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+            animation: fadeIn 0.4s, taskPulse 4s ease-in-out infinite;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        
+        .dark-mode .task-item {
+            background: rgba(45, 45, 45, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .task-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        .dark-mode .task-item:hover {
+            background: rgba(45, 45, 45, 0.4);
+        }
+        
+        @keyframes taskPulse {
+            0%, 100% {
+                box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            }
+            50% {
+                box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+            }
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .task-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+        }
+        
+        .task-content {
+            flex: 1;
+        }
+        
+        .task-text {
+            font-size: 1.2rem;
+            word-break: break-word;
+            margin-bottom: 5px;
+        }
+        
+        .task-description {
+            color: #777;
+            font-size: 0.95rem;
+            margin-top: 8px;
+            padding: 8px;
+            background: rgba(0,0,0,0.03);
+            border-radius: 6px;
+            border-left: 3px solid var(--info);
+        }
+        
+        .dark-mode .task-description {
+            background: rgba(255,255,255,0.05);
+        }
+        
+        .task-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-top: 8px;
+        }
+        
+        .tag {
+            background: rgba(0, 122, 255, 0.1);
+            color: var(--info);
+            border-radius: 50px;
+            padding: 3px 10px;
+            font-size: 0.8rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        
+        .task-details {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px dashed var(--border);
+        }
+        
+        .detail-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.9rem;
+            color: #666;
+        }
+        
+        .dark-mode .detail-item {
+            color: #aaa;
+        }
+        
+        .task-buttons {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .task-btn {
+            width: 36px;
+            height: 36px;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            transition: all 0.2s;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            color: var(--text);
+        }
+        
+        .task-btn:hover {
+            transform: scale(1.1);
+        }
+        
+        .delete-btn:hover {
+            background: var(--danger);
+            color: white;
+            border-color: var(--danger);
+        }
+        
+        .complete-btn:hover {
+            background: var(--success);
+            color: white;
+            border-color: var(--success);
+        }
+        
+        .edit-btn:hover {
+            background: var(--info);
+            color: white;
+            border-color: var(--info);
+        }
+        
+        .notification-btn:hover {
+            background: var(--warning);
+            color: white;
+            border-color: var(--warning);
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 35px;
+            opacity: 0.7;
+            color: #777;
+        }
+        
+        .add-details {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .detail-input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.9rem;
+            background: var(--card-bg);
+            color: var(--text);
+            min-width: 120px;
+        }
+        
+        textarea.detail-input {
+            min-height: 80px;
+            resize: vertical;
+        }
+        
+        .priority-select, .repeat-select {
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.9rem;
+            background: var(--card-bg);
+            color: var(--text);
+            width: 100%;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid var(--border);
+            font-size: 0.9rem;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .stat-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 15px;
+            flex: 1;
+            min-width: 200px;
+            box-shadow: var(--shadow);
+        }
+        
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin: 10px 0;
+            color: var(--primary);
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            color: #777;
+        }
+        
+        .dark-mode .stat-label {
+            color: #aaa;
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background: rgba(0,0,0,0.1);
+            border-radius: 4px;
+            margin-top: 5px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: var(--success);
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+        
+        .backup-section {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .backup-btn {
+            padding: 8px 15px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .export-btn {
+            background: var(--success);
+            color: white;
+        }
+        
+        .import-btn {
+            background: var(--info);
+            color: white;
+        }
+        
+        .recurring-icon {
+            color: var(--info);
+            font-size: 0.9rem;
+        }
+        
+        /* Стили для модального окна */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        
+        .modal-content {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 25px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            border: 1px solid var(--border);
+        }
+        
+        .modal-content h2 {
+            margin-top: 0;
+            margin-bottom: 20px;
+            color: var(--text);
+        }
+        
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                padding: 15px;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .input-section {
+                flex-direction: column;
+            }
+            
+            #addButton {
+                width: 100%;
+                padding: 12px;
+                justify-content: center;
+            }
+            
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .stats {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-tasks"></i> Умный To-Do List</h1>
+            <div class="theme-switch" id="themeToggle">
+                <i class="fas fa-moon"></i> Тёмная тема
+            </div>
+        </div>
+        
+        <div class="input-section">
+            <input 
+                type="text" 
+                id="taskInput" 
+                placeholder="Добавьте новую задачу..."
+                autocomplete="off"
+            >
+            <button id="addButton"><i class="fas fa-plus"></i> Добавить</button>
+            
+            <div class="add-details">
+                <select id="prioritySelect" class="priority-select">
+                    <option value="low">Низкий приоритет</option>
+                    <option value="medium" selected>Средний приоритет</option>
+                    <option value="high">Высокий приоритет</option>
+                </select>
+                
+                <input 
+                    type="text" 
+                    id="categoryInput" 
+                    class="detail-input"
+                    placeholder="Категория (работа, дом...)"
+                >
+                
+                <input 
+                    type="text" 
+                    id="tagsInput" 
+                    class="detail-input"
+                    placeholder="Теги (через запятую)"
+                >
+                
+                <textarea 
+                    id="descriptionInput" 
+                    class="detail-input"
+                    placeholder="Описание задачи..."
+                ></textarea>
+                
+                <input 
+                    type="datetime-local" 
+                    id="dueDateInput" 
+                    class="detail-input"
+                >
+                
+                <select id="repeatSelect" class="repeat-select">
+                    <option value="">Без повтора</option>
+                    <option value="daily">Ежедневно</option>
+                    <option value="weekly">Еженедельно</option>
+                    <option value="monthly">Ежемесячно</option>
+                </select>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <div class="filter-section">
+                <button class="filter-btn active" data-filter="all"><i class="fas fa-list"></i> Все</button>
+                <button class="filter-btn" data-filter="active"><i class="fas fa-circle"></i> Активные</button>
+                <button class="filter-btn" data-filter="completed"><i class="fas fa-check-circle"></i> Завершенные</button>
+                <button class="filter-btn" data-filter="high"><i class="fas fa-exclamation-circle"></i> Важные</button>
+                <button class="filter-btn" data-filter="today"><i class="fas fa-calendar-day"></i> На сегодня</button>
+            </div>
+            
+            <div class="search-container">
+                <i class="fas fa-search search-icon"></i>
+                <input 
+                    type="text" 
+                    id="searchInput" 
+                    placeholder="Поиск задач..."
+                >
+            </div>
+        </div>
+        
+        <ul id="taskList">
+            <!-- Сюда будут добавляться задачи -->
+        </ul>
+        
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-value" id="totalCount">0</div>
+                <div class="stat-label">Всего задач</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-value" id="completedCount">0</div>
+                <div class="stat-label">Завершено</div>
+                <div>Продуктивность: <span id="productivity">0%</span></div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-value" id="activeCount">0</div>
+                <div class="stat-label">Активных задач</div>
+                <div>Просрочено: <span id="overdueCount">0</span></div>
+            </div>
+        </div>
+        
+        <div class="backup-section">
+            <button class="backup-btn export-btn" id="exportBtn">
+                <i class="fas fa-file-export"></i> Экспорт
+            </button>
+            <button class="backup-btn import-btn" id="importBtn">
+                <i class="fas fa-file-import"></i> Импорт
+            </button>
+            <button class="filter-btn" id="clearCompleted">
+                <i class="fas fa-trash-alt"></i> Очистить завершённые
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Элементы DOM
+        const taskInput = document.getElementById('taskInput');
+        const addButton = document.getElementById('addButton');
+        const taskList = document.getElementById('taskList');
+        const prioritySelect = document.getElementById('prioritySelect');
+        const categoryInput = document.getElementById('categoryInput');
+        const tagsInput = document.getElementById('tagsInput');
+        const descriptionInput = document.getElementById('descriptionInput');
+        const dueDateInput = document.getElementById('dueDateInput');
+        const repeatSelect = document.getElementById('repeatSelect');
+        const filterButtons = document.querySelectorAll('.filter-btn');
+        const searchInput = document.getElementById('searchInput');
+        const clearCompletedBtn = document.getElementById('clearCompleted');
+        const completedCountEl = document.getElementById('completedCount');
+        const totalCountEl = document.getElementById('totalCount');
+        const activeCountEl = document.getElementById('activeCount');
+        const overdueCountEl = document.getElementById('overdueCount');
+        const productivityEl = document.getElementById('productivity');
+        const progressFillEl = document.getElementById('progressFill');
+        const exportBtn = document.getElementById('exportBtn');
+        const importBtn = document.getElementById('importBtn');
+        const themeToggle = document.getElementById('themeToggle');
+        
+        // Загружаем задачи из localStorage при запуске
+        let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+        let currentFilter = 'all';
+        let searchQuery = '';
+        
+        // Инициализация приложения
+        function initApp() {
+            // Восстанавливаем фильтр и тему
+            const savedFilter = localStorage.getItem('currentFilter') || 'all';
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            
+            currentFilter = savedFilter;
+            setTheme(savedTheme);
+            
+            document.querySelector(`.filter-btn[data-filter="${savedFilter}"]`).classList.add('active');
+            
+            renderTasks();
+            updateStats();
+            
+            // Обработчики событий
+            addButton.addEventListener('click', addTask);
+            taskInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') addTask();
+            });
+            
+            // Фильтры
+            filterButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    filterButtons.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    currentFilter = btn.dataset.filter;
+                    localStorage.setItem('currentFilter', currentFilter);
+                    renderTasks();
+                });
+            });
+            
+            // Поиск
+            searchInput.addEventListener('input', (e) => {
+                searchQuery = e.target.value.toLowerCase();
+                renderTasks();
+            });
+            
+            // Очистка выполненных задач
+            clearCompletedBtn.addEventListener('click', () => {
+                if (confirm('Удалить все завершенные задачи?')) {
+                    clearCompletedTasks();
+                }
+            });
+            
+            // Экспорт/импорт
+            exportBtn.addEventListener('click', exportTasks);
+            importBtn.addEventListener('click', importTasks);
+            
+            // Переключение темы
+            themeToggle.addEventListener('click', toggleTheme);
+            
+            // Проверка уведомлений
+            checkNotifications();
+            
+            // Обновление статистики каждую минуту
+            setInterval(updateStats, 60000);
+        }
+        
+        // Добавление новой задачи
+        function addTask() {
+            const taskText = taskInput.value.trim();
+            
+            if (taskText === '') {
+                taskInput.focus();
+                return;
+            }
+            
+            // Получаем дополнительные данные
+            const priority = prioritySelect.value;
+            const category = categoryInput.value.trim() || 'Без категории';
+            const tags = tagsInput.value.split(',').map(tag => tag.trim()).filter(tag => tag);
+            const description = descriptionInput.value.trim();
+            const dueDate = dueDateInput.value || null;
+            const repeat = repeatSelect.value || null;
+            
+            // Создаем объект задачи
+            const newTask = {
+                id: Date.now(),
+                text: taskText,
+                completed: false,
+                priority: priority,
+                category: category,
+                tags: tags,
+                description: description,
+                dueDate: dueDate,
+                repeat: repeat,
+                createdAt: new Date().toISOString(),
+                notified: false
+            };
+            
+            tasks.push(newTask);
+            saveTasks();
+            renderTasks();
+            updateStats();
+            
+            // Сбрасываем поля ввода
+            taskInput.value = '';
+            categoryInput.value = '';
+            tagsInput.value = '';
+            descriptionInput.value = '';
+            dueDateInput.value = '';
+            repeatSelect.value = '';
+            prioritySelect.value = 'medium';
+            taskInput.focus();
+        }
+        
+        // Отображение задач
+        function renderTasks() {
+            let filteredTasks = [...tasks];
+            
+            // Фильтрация
+            if (currentFilter === 'active') {
+                filteredTasks = filteredTasks.filter(task => !task.completed);
+            } else if (currentFilter === 'completed') {
+                filteredTasks = filteredTasks.filter(task => task.completed);
+            } else if (currentFilter === 'high') {
+                filteredTasks = filteredTasks.filter(task => task.priority === 'high');
+            } else if (currentFilter === 'today') {
+                const today = new Date().toISOString().split('T')[0];
+                filteredTasks = filteredTasks.filter(task => 
+                    task.dueDate && task.dueDate.startsWith(today)
+                );
+            }
+            
+            // Поиск
+            if (searchQuery) {
+                filteredTasks = filteredTasks.filter(task => {
+                    const searchStr = (
+                        task.text + 
+                        task.description + 
+                        task.category + 
+                        task.tags.join(' ')
+                    ).toLowerCase();
+                    return searchStr.includes(searchQuery);
+                });
+            }
+            
+            // Сортировка
+            filteredTasks.sort((a, b) => {
+                const priorityOrder = { high: 3, medium: 2, low: 1 };
+                if (priorityOrder[b.priority] !== priorityOrder[a.priority]) {
+                    return priorityOrder[b.priority] - priorityOrder[a.priority];
+                }
+                return new Date(b.createdAt) - new Date(a.createdAt);
+            });
+            
+            // Отображение
+            if (filteredTasks.length === 0) {
+                let message = '';
+                if (searchQuery) {
+                    message = '🔍 Задачи по вашему запросу не найдены';
+                } else if (currentFilter === 'active') {
+                    message = '🎉 Ура! Все задачи выполнены.';
+                } else if (currentFilter === 'completed') {
+                    message = '🤔 Нет завершенных задач.';
+                } else if (currentFilter === 'high') {
+                    message = '👍 Нет задач с высоким приоритетом.';
+                } else if (currentFilter === 'today') {
+                    message = '📅 На сегодня задач нет.';
+                } else {
+                    message = '📝 Список задач пуст. Добавьте новую задачу!';
+                }
+                
+                taskList.innerHTML = `
+                    <div class="empty-state">
+                        ${message}
+                    </div>
+                `;
+                return;
+            }
+            
+            taskList.innerHTML = '';
+            
+            filteredTasks.forEach(task => {
+                const taskElement = document.createElement('li');
+                taskElement.className = 'task-item';
+                if (task.completed) {
+                    taskElement.classList.add('completed');
+                }
+                
+                // Форматирование даты
+                let dueDateText = '';
+                let isOverdue = false;
+                if (task.dueDate) {
+                    const dueDate = new Date(task.dueDate);
+                    const today = new Date();
+                    
+                    const formattedDate = dueDate.toLocaleDateString('ru-RU', {
+                        day: '2-digit',
+                        month: '2-digit',
+                        year: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit'
+                    });
+                    
+                    isOverdue = dueDate < today && !task.completed;
+                    
+                    dueDateText = `<div class="detail-item">
+                        <i class="far fa-calendar-alt"></i>
+                        <span style="${isOverdue ? 'color: var(--danger)' : ''}">${formattedDate}</span>
+                    </div>`;
+                }
+                
+                // Теги
+                let tagsHtml = '';
+                if (task.tags.length > 0) {
+                    tagsHtml = `<div class="task-tags">
+                        ${task.tags.map(tag => `
+                            <span class="tag">
+                                <i class="fas fa-tag"></i> ${tag}
+                            </span>
+                        `).join('')}
+                    </div>`;
+                }
+                
+                // Повторение
+                let repeatHtml = '';
+                if (task.repeat) {
+                    const repeatTexts = {
+                        daily: 'Ежедневно',
+                        weekly: 'Еженедельно',
+                        monthly: 'Ежемесячно'
+                    };
+                    repeatHtml = `<div class="detail-item">
+                        <i class="fas fa-redo recurring-icon"></i> ${repeatTexts[task.repeat]}
+                    </div>`;
+                }
+                
+                taskElement.innerHTML = `
+                    <div class="task-header">
+                        <div class="task-content">
+                            <div class="task-text">${task.text}</div>
+                            ${task.description ? `
+                                <div class="task-description">${task.description}</div>
+                            ` : ''}
+                            ${tagsHtml}
+                            <div class="task-details">
+                                <div class="detail-item">
+                                    <i class="fas fa-layer-group"></i> ${task.category}
+                                </div>
+                                ${dueDateText}
+                                ${repeatHtml}
+                            </div>
+                        </div>
+                        <div class="task-buttons">
+                            <button class="task-btn notification-btn" data-id="${task.id}" title="Уведомление">
+                                <i class="fas fa-bell"></i>
+                            </button>
+                            <button class="task-btn edit-btn" data-id="${task.id}" title="Редактировать">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="task-btn complete-btn" data-id="${task.id}" title="${task.completed ? 'Вернуть' : 'Завершить'}">
+                                <i class="fas ${task.completed ? 'fa-undo' : 'fa-check'}"></i>
+                            </button>
+                            <button class="task-btn delete-btn" data-id="${task.id}" title="Удалить">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="task-priority priority-${task.priority}"></div>
+                `;
+                
+                taskList.appendChild(taskElement);
+            });
+            
+            // Добавляем обработчики
+            document.querySelectorAll('.delete-btn').forEach(btn => {
+                btn.addEventListener('click', deleteTask);
+            });
+            
+            document.querySelectorAll('.complete-btn').forEach(btn => {
+                btn.addEventListener('click', toggleComplete);
+            });
+            
+            document.querySelectorAll('.edit-btn').forEach(btn => {
+                btn.addEventListener('click', editTask);
+            });
+            
+            document.querySelectorAll('.notification-btn').forEach(btn => {
+                btn.addEventListener('click', toggleNotification);
+            });
+        }
+        
+        // Удаление задачи
+        function deleteTask(e) {
+            const taskId = parseInt(e.currentTarget.dataset.id);
+            tasks = tasks.filter(task => task.id !== taskId);
+            saveTasks();
+            renderTasks();
+            updateStats();
+        }
+        
+        // Переключение статуса задачи
+        function toggleComplete(e) {
+            const taskId = parseInt(e.currentTarget.dataset.id);
+            tasks = tasks.map(task => {
+                if (task.id === taskId) {
+                    return { ...task, completed: !task.completed };
+                }
+                return task;
+            });
+            saveTasks();
+            renderTasks();
+            updateStats();
+        }
+        
+        // Редактирование задачи
+        function editTask(e) {
+            const taskId = parseInt(e.currentTarget.dataset.id);
+            const task = tasks.find(t => t.id === taskId);
+            
+            if (!task) return;
+            
+            // Создаем модальное окно для редактирования
+            const modalHtml = `
+                <div class="modal-overlay">
+                    <div class="modal-content">
+                        <h2>Редактирование задачи</h2>
+                        <input type="text" id="editTaskText" value="${task.text}" class="detail-input">
+                        <textarea id="editDescription" class="detail-input" placeholder="Описание">${task.description || ''}</textarea>
+                        <div class="add-details">
+                            <select id="editPriority" class="priority-select">
+                                <option value="low" ${task.priority === 'low' ? 'selected' : ''}>Низкий приоритет</option>
+                                <option value="medium" ${task.priority === 'medium' ? 'selected' : ''}>Средний приоритет</option>
+                                <option value="high" ${task.priority === 'high' ? 'selected' : ''}>Высокий приоритет</option>
+                            </select>
+                            
+                            <input 
+                                type="text" 
+                                id="editCategory" 
+                                class="detail-input"
+                                value="${task.category}"
+                            >
+                            
+                            <input 
+                                type="text" 
+                                id="editTags" 
+                                class="detail-input"
+                                value="${task.tags.join(', ')}"
+                                placeholder="Теги (через запятую)"
+                            >
+                            
+                            <input 
+                                type="datetime-local" 
+                                id="editDueDate" 
+                                class="detail-input"
+                                value="${task.dueDate || ''}"
+                            >
+                            
+                            <select id="editRepeat" class="repeat-select">
+                                <option value="" ${!task.repeat ? 'selected' : ''}>Без повтора</option>
+                                <option value="daily" ${task.repeat === 'daily' ? 'selected' : ''}>Ежедневно</option>
+                                <option value="weekly" ${task.repeat === 'weekly' ? 'selected' : ''}>Еженедельно</option>
+                                <option value="monthly" ${task.repeat === 'monthly' ? 'selected' : ''}>Ежемесячно</option>
+                            </select>
+                        </div>
+                        <div class="modal-buttons">
+                            <button id="saveEdit" class="backup-btn export-btn">Сохранить</button>
+                            <button id="cancelEdit" class="filter-btn">Отмена</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.body.insertAdjacentHTML('beforeend', modalHtml);
+            
+            // Обработчики модального окна
+            document.getElementById('saveEdit').addEventListener('click', () => {
+                task.text = document.getElementById('editTaskText').value.trim();
+                task.description = document.getElementById('editDescription').value.trim();
+                task.priority = document.getElementById('editPriority').value;
+                task.category = document.getElementById('editCategory').value.trim();
+                task.tags = document.getElementById('editTags').value.split(',').map(tag => tag.trim()).filter(tag => tag);
+                task.dueDate = document.getElementById('editDueDate').value || null;
+                task.repeat = document.getElementById('editRepeat').value || null;
+                
+                saveTasks();
+                renderTasks();
+                document.querySelector('.modal-overlay').remove();
+            });
+            
+            document.getElementById('cancelEdit').addEventListener('click', () => {
+                document.querySelector('.modal-overlay').remove();
+            });
+        }
+        
+        // Переключение уведомления
+        function toggleNotification(e) {
+            const taskId = parseInt(e.currentTarget.dataset.id);
+            tasks = tasks.map(task => {
+                if (task.id === taskId) {
+                    return { ...task, notified: !task.notified };
+                }
+                return task;
+            });
+            saveTasks();
+            renderTasks();
+            
+            // Показать уведомление
+            if (tasks.find(t => t.id === taskId).notified) {
+                alert('Уведомление установлено! Вы получите напоминание за 30 минут до срока.');
+            }
+        }
+        
+        // Проверка уведомлений
+        function checkNotifications() {
+            tasks.forEach(task => {
+                if (task.dueDate && !task.completed && !task.notified) {
+                    const dueDate = new Date(task.dueDate);
+                    const now = new Date();
+                    const diff = dueDate - now;
+                    
+                    // Уведомление за 30 минут до срока
+                    if (diff > 0 && diff < 30 * 60 * 1000) {
+                        alert(`Напоминание: задача "${task.text}" скоро должна быть выполнена!`);
+                        task.notified = true;
+                        saveTasks();
+                    }
+                }
+            });
+        }
+        
+        // Очистка выполненных задач
+        function clearCompletedTasks() {
+            tasks = tasks.filter(task => !task.completed);
+            saveTasks();
+            renderTasks();
+            updateStats();
+        }
+        
+        // Экспорт задач
+        function exportTasks() {
+            const dataStr = JSON.stringify(tasks, null, 2);
+            const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+            
+            const exportFileDefaultName = 'tasks-backup.json';
+            
+            const linkElement = document.createElement('a');
+            linkElement.setAttribute('href', dataUri);
+            linkElement.setAttribute('download', exportFileDefaultName);
+            linkElement.click();
+        }
+        
+        // Импорт задач
+        function importTasks() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.json';
+            
+            input.onchange = e => {
+                const file = e.target.files[0];
+                const reader = new FileReader();
+                
+                reader.onload = function(event) {
+                    try {
+                        const importedTasks = JSON.parse(event.target.result);
+                        if (Array.isArray(importedTasks)) {
+                            tasks = importedTasks;
+                            saveTasks();
+                            renderTasks();
+                            updateStats();
+                            alert('Задачи успешно импортированы!');
+                        } else {
+                            throw new Error('Invalid file format');
+                        }
+                    } catch (error) {
+                        alert('Ошибка при импорте файла. Убедитесь, что выбрали правильный файл.');
+                    }
+                };
+                
+                reader.readAsText(file);
+            };
+            
+            input.click();
+        }
+        
+        // Переключение темы
+        function toggleTheme() {
+            const isDark = document.body.classList.toggle('dark-mode');
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+            themeToggle.innerHTML = isDark 
+                ? '<i class="fas fa-sun"></i> Светлая тема' 
+                : '<i class="fas fa-moon"></i> Тёмная тема';
+        }
+        
+        // Установка темы
+        function setTheme(theme) {
+            if (theme === 'dark') {
+                document.body.classList.add('dark-mode');
+                themeToggle.innerHTML = '<i class="fas fa-sun"></i> Светлая тема';
+            } else {
+                document.body.classList.remove('dark-mode');
+                themeToggle.innerHTML = '<i class="fas fa-moon"></i> Тёмная тема';
+            }
+        }
+        
+        // Обновление статистики
+        function updateStats() {
+            const totalTasks = tasks.length;
+            const completedTasks = tasks.filter(task => task.completed).length;
+            const activeTasks = tasks.filter(task => !task.completed).length;
+            
+            const today = new Date();
+            const overdueTasks = tasks.filter(task => 
+                task.dueDate && 
+                new Date(task.dueDate) < today && 
+                !task.completed
+            ).length;
+            
+            const productivity = totalTasks > 0 
+                ? Math.round((completedTasks / totalTasks) * 100) 
+                : 0;
+            
+            const progress = totalTasks > 0 
+                ? Math.round((completedTasks / totalTasks) * 100) 
+                : 0;
+            
+            completedCountEl.textContent = completedTasks;
+            totalCountEl.textContent = totalTasks;
+            activeCountEl.textContent = activeTasks;
+            overdueCountEl.textContent = overdueTasks;
+            productivityEl.textContent = `${productivity}%`;
+            progressFillEl.style.width = `${progress}%`;
+        }
+        
+        // Сохранение задач
+        function saveTasks() {
+            localStorage.setItem('tasks', JSON.stringify(tasks));
+        }
+        
+        // Запуск приложения
+        initApp();
+    </script>
+</body>
+</html> 
